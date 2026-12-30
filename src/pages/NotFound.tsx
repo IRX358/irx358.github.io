@@ -1,48 +1,61 @@
-import { useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Terminal, Home, HelpCircle } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Home, Terminal } from 'lucide-react';
+import ThemeToggle from '@/components/ThemeToggle';
+import { TuxPenguinSvg, BarcodeDecor } from '@/components/SwissUI';
+
+const ERROR_LOG_LINES = [
+  '> Initializing scan of virtual directory...',
+  '> Error: Route not mapped in router configuration.',
+  '> Checking local repository database...',
+  '> Warning: Memory leak of curiosity detected.',
+  '> Redirecting penguin scouts...',
+  '> [TUX] Scout reports: Destination is empty space.',
+  '> Suggestion: Turn back or warp to the home base.',
+];
 
 const TerminalLogs = () => {
   const [logs, setLogs] = useState<string[]>([]);
-  const lines = [
-    "> Initializing scan of virtual directory...",
-    "> Error: Route not mapped in router configuration.",
-    "> Checking local repository database...",
-    "> Warning: Memory leak of curiosity detected.",
-    "> Redirecting penguin scouts...",
-    "> 🐧 Scout reports: Destination is empty space.",
-    "> Suggestion: Turn back or warp to the home base."
-  ];
 
   useEffect(() => {
-    let currentLine = 0;
     const interval = setInterval(() => {
-      if (currentLine < lines.length) {
-        setLogs(prev => [...prev, lines[currentLine]]);
-        currentLine++;
-      } else {
-        clearInterval(interval);
-      }
-    }, 1200);
+      setLogs((prev) => {
+        if (prev.length >= ERROR_LOG_LINES.length) {
+          clearInterval(interval);
+          return prev;
+        }
+        return [...prev, ERROR_LOG_LINES[prev.length]];
+      });
+    }, 550);
 
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="font-mono text-left text-xs md:text-sm text-accent/80 space-y-1">
-      {logs.map((log, index) => (
-        <motion.div
-          key={index}
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {log}
-        </motion.div>
-      ))}
-      {logs.length < lines.length && (
-        <span className="animate-pulse inline-block w-2 h-4 bg-accent ml-1">▋</span>
+    <div className="font-mono text-left text-xs md:text-sm text-[#CFCFCC] space-y-1.5">
+      {logs.map((log, index) => {
+        if (!log) return null;
+        return (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.25 }}
+            className={
+              log.includes('Error:')
+                ? 'text-[#FF6B5B]'
+                : log.includes('[TUX]')
+                  ? 'text-[#7A94FF]'
+                  : ''
+            }
+          >
+            {log}
+          </motion.div>
+        );
+      })}
+      {logs.length < ERROR_LOG_LINES.length && (
+        <span className="animate-pulse inline-block w-2 h-4 bg-signal-red ml-1 align-middle" />
       )}
     </div>
   );
@@ -52,122 +65,91 @@ const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    console.error('404 Error: User attempted to access non-existent route:', location.pathname);
   }, [location.pathname]);
 
-  const floatingSymbols = [
-    { text: "const", top: "15%", left: "10%", delay: 0 },
-    { text: "void 0", top: "25%", left: "80%", delay: 1.5 },
-    { text: "{}", top: "70%", left: "15%", delay: 0.8 },
-    { text: "[]", top: "60%", left: "85%", delay: 2.2 },
-    { text: "=>", top: "80%", left: "45%", delay: 1.2 },
-    { text: "404", top: "10%", left: "75%", delay: 3 },
-    { text: "🐧", top: "45%", left: "5%", delay: 2 },
-    { text: "undefined", top: "40%", left: "90%", delay: 0.5 }
-  ];
-
   return (
-    <div className="dark min-h-screen w-full bg-background text-foreground flex flex-col items-center justify-start pt-20 md:pt-28 p-6 relative overflow-hidden graph-paper paper-texture" style={{ perspective: 1200 }}>
-      {/* Floating Background Elements */}
-      {floatingSymbols.map((item, idx) => (
-        <motion.div
-          key={idx}
-          className="absolute text-accent/20 font-mono text-base md:text-lg pointer-events-none select-none"
-          style={{ top: item.top, left: item.left }}
-          animate={{
-            y: [0, -30, 0],
-            rotate: [0, 180, 360],
-            opacity: [0.1, 0.3, 0.1]
-          }}
-          transition={{
-            duration: 10 + idx * 2,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: item.delay
-          }}
-        >
-          {item.text}
-        </motion.div>
-      ))}
+    <div className="min-h-screen w-full bg-bg text-foreground swiss-grid-bg grain-overlay flex flex-col justify-between">
+      {/* Top Bar */}
+      <header className="border-b-[1.5px] border-border bg-bg px-4 md:px-6 py-2.5 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="w-9 h-9 bg-ink text-white border-[1.5px] border-border flex items-center justify-center font-display-swiss text-base">
+            IR
+          </span>
+          <span className="font-display-swiss text-base text-foreground">IRFAN IR</span>
+        </Link>
+        <ThemeToggle />
+      </header>
 
-      {/* Main Container */}
-      <div className="max-w-2xl w-full text-center z-10 flex flex-col items-center">
-        {/* Slow Spinning name with Nabla Font in 3D, anchored at the bottom */}
-        <motion.div
-          animate={{ rotateY: [0, 360] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          style={{ transformOrigin: "bottom center", transformStyle: "preserve-3d" }}
-          className="font-nabla text-5xl md:text-7xl mb-12 select-none pointer-events-none inline-block tracking-wide"
-        >
-          IRFAN IR
-        </motion.div>
+      {/* Main Content */}
+      <main className="container mx-auto px-4 md:px-6 py-8 md:py-12 flex-1 flex items-center justify-center">
+        <div className="w-full max-w-3xl brutal-card overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            {/* Cobalt Left Strip */}
+            <div className="md:col-span-3 bg-cobalt text-white p-4 sm:p-5 border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-border flex flex-row md:flex-col justify-between items-center md:items-start">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-widest text-white/80">
+                  ERR // 404
+                </p>
+                <span className="inline-block w-3.5 h-3.5 bg-signal-red mt-2" />
+              </div>
 
-        {/* 404 Header Area */}
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
-          className="relative mb-6"
-        >
-          <h1 className="text-8xl md:text-9xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-accent to-purple-500 tracking-wider font-marker select-none filter drop-shadow-[0_0_15px_rgba(168,85,247,0.3)]">
-            404
-          </h1>
-          <motion.div
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-6 -right-6 text-accent"
-          >
-            <HelpCircle className="w-8 h-8 animate-bounce" />
-          </motion.div>
-        </motion.div>
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="bg-paper-surface border-2 border-ink p-2 shadow-[4px_4px_0_#111111]"
+              >
+                <TuxPenguinSvg className="w-10 h-10 sm:w-12 sm:h-12" />
+              </motion.div>
+            </div>
 
-        {/* Catchy description */}
-        <motion.h2
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="font-handwriting text-2xl md:text-3xl text-foreground/90 mb-6"
-        >
-          Even quantum superposition has limits. You are officially lost.
-        </motion.h2>
+            {/* Right Editorial Error Body */}
+            <div className="md:col-span-9 p-5 sm:p-8 space-y-5">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted mb-1.5 break-all">
+                  ROUTE: {location.pathname}
+                </p>
+                <div className="flex items-end gap-3">
+                  <h1 className="font-display-swiss text-5xl sm:text-7xl text-foreground">
+                    404
+                  </h1>
+                  <span className="w-4 h-4 bg-signal-red mb-1.5" aria-hidden="true" />
+                </div>
+                <p className="text-base sm:text-xl font-bold text-foreground mt-2.5">
+                  Even curiosity hits an unmapped route.
+                </p>
+              </div>
 
-        {/* Mock Terminal Console */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="w-full bg-[#160d23] border border-accent/30 rounded-lg shadow-2xl p-4 mb-10 overflow-hidden text-left relative"
-        >
-          {/* Terminal Window Header Buttons */}
-          <div className="flex gap-1.5 mb-3 border-b border-accent/10 pb-2">
-            <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
-            <span className="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
-            <span className="w-3 h-3 rounded-full bg-green-500/80 inline-block"></span>
-            <span className="text-[10px] md:text-xs font-mono text-muted-foreground ml-3 select-none flex items-center gap-1">
-              <Terminal className="w-3 h-3" /> system_error_log.sh
-            </span>
+              {/* Swiss Brutalist Terminal Console */}
+              <div className="bg-ink text-[#EDEBE6] border-[1.5px] border-border p-3.5 sm:p-4">
+                <div className="flex items-center justify-between border-b border-white/15 pb-2 mb-3">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#A3A19B] flex items-center gap-1.5">
+                    <Terminal className="w-3.5 h-3.5 text-signal-red" />
+                    system_error_log.sh
+                  </span>
+                  <span className="w-2.5 h-2.5 bg-signal-red inline-block" />
+                </div>
+                <TerminalLogs />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <Link
+                  to="/"
+                  className="brutal-btn px-5 py-2.5 bg-cobalt text-white font-mono text-xs sm:text-sm uppercase tracking-wider font-semibold inline-flex items-center gap-2"
+                >
+                  <Home className="w-4 h-4" />
+                  Warp to Safety (Go Home)
+                </Link>
+                <BarcodeDecor />
+              </div>
+            </div>
           </div>
-          
-          <TerminalLogs />
-        </motion.div>
+        </div>
+      </main>
 
-        {/* Action Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <a
-            href="/"
-            className="group inline-flex items-center gap-2 px-8 py-3.5 font-medium transition-all duration-300 border-2 font-marker bg-background text-foreground border-accent rounded-[4px_12px_4px_12px] hover:shadow-[4px_4px_0_0] hover:shadow-accent/50 hover:bg-accent/10"
-          >
-            <Home className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Warp to Safety (Go Home)
-          </a>
-        </motion.div>
-      </div>
+      <footer className="border-t-[1.5px] border-border bg-surface px-4 md:px-6 py-4 text-center font-mono text-xs uppercase tracking-widest text-muted">
+        © 2026 Irfan IR | Built with curiosity.
+      </footer>
     </div>
   );
 };
