@@ -29,7 +29,7 @@ const Footer = () => {
               className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
             >
               <Terminal className="w-3.5 h-3.5" />
-              <span>[&gt;_ SHELL]</span>
+              <span>[SHELL]</span>
             </button>
             <button
               type="button"
