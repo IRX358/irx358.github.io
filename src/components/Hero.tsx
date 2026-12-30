@@ -25,15 +25,15 @@ const LinuxSticker = ({
     type="button"
     drag
     dragConstraints={dragConstraints}
-    dragElastic={0.08}
+    dragElastic={0.05}
     dragMomentum={false}
-    whileDrag={{ scale: 1.08, zIndex: 40 }}
-    whileHover={{ scale: 1.06, rotate: -2 }}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
     onTap={() => triggerTuxToast()}
     initial={{ rotate: initialRotate }}
-    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
-    title="Drag me around or click Tux for a Linux fortune!"
-    aria-label="Linux Tux sticker — drag or click for open source quote"
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me around or tap Tux for a Linux fortune!"
+    aria-label="Linux Tux sticker — drag or tap for open source quote"
   >
     <div className="relative pointer-events-none">
       <TuxPenguinSvg className="w-10 h-10 sm:w-11 sm:h-11" />
@@ -53,12 +53,12 @@ const DockerSticker = ({
   <motion.div
     drag
     dragConstraints={dragConstraints}
-    dragElastic={0.08}
+    dragElastic={0.05}
     dragMomentum={false}
-    whileDrag={{ scale: 1.08, zIndex: 40 }}
-    whileHover={{ scale: 1.06, rotate: 3 }}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
     initial={{ rotate: initialRotate }}
-    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
     title="Drag me anywhere inside the Hero!"
   >
     <svg
@@ -95,12 +95,12 @@ const GtmFunnelSticker = ({
   <motion.div
     drag
     dragConstraints={dragConstraints}
-    dragElastic={0.08}
+    dragElastic={0.05}
     dragMomentum={false}
-    whileDrag={{ scale: 1.08, zIndex: 40 }}
-    whileHover={{ scale: 1.06, rotate: -2 }}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
     initial={{ rotate: initialRotate }}
-    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
     title="Drag me anywhere inside the Hero!"
   >
     <svg
@@ -131,12 +131,12 @@ const RoadmapSticker = ({
   <motion.div
     drag
     dragConstraints={dragConstraints}
-    dragElastic={0.08}
+    dragElastic={0.05}
     dragMomentum={false}
-    whileDrag={{ scale: 1.08, zIndex: 40 }}
-    whileHover={{ scale: 1.06, rotate: 2 }}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
     initial={{ rotate: initialRotate }}
-    className={`sticker-card px-2.5 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 px-2.5 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
     title="Drag me anywhere inside the Hero!"
   >
     <svg
@@ -172,15 +172,15 @@ const TerminalSticker = ({
     type="button"
     drag
     dragConstraints={dragConstraints}
-    dragElastic={0.08}
+    dragElastic={0.05}
     dragMomentum={false}
-    whileDrag={{ scale: 1.08, zIndex: 40 }}
-    whileHover={{ scale: 1.06, rotate: -2 }}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
     onTap={() => openTerminalEgg()}
     initial={{ rotate: initialRotate }}
-    className={`sticker-card p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
-    title="Drag me around or click to open interactive Linux terminal"
-    aria-label="Terminal sticker — drag or click to open Linux terminal"
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me around or tap to open interactive Linux terminal"
+    aria-label="Terminal sticker — drag or tap to open Linux terminal"
   >
     <div className="w-14 h-11 sm:w-16 sm:h-12 bg-ink border border-ink p-1.5 flex flex-col justify-between text-left pointer-events-none">
       <div className="flex items-center gap-1">
@@ -445,8 +445,8 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Mobile / Tablet Compact Draggable Sticker Shelf (below CTAs, never bottom-left corner) */}
-          <div className="lg:hidden mt-7 pt-4 border-t border-border/20">
+          {/* Mobile / Tablet Compact Draggable Sticker Shelf (z-30 sits ABOVE text so dragged stickers never get stuck behind text) */}
+          <div className="lg:hidden relative z-30 mt-7 pt-4 border-t border-border/20">
             <div className="flex items-center justify-between gap-2 mb-3">
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
                 DRAG STICKERS // TAP TUX OR TERMINAL
@@ -454,12 +454,12 @@ const Hero = () => {
               <button
                 type="button"
                 onClick={openTuxRunnerEgg}
-                className="font-mono text-[10px] uppercase tracking-widest text-primary border border-border px-2 py-0.5 bg-surface"
+                className="brutal-btn font-mono text-[10px] uppercase tracking-widest text-white bg-signal-red border-ink px-2.5 py-1 font-semibold cursor-pointer"
               >
-                TUX_RUN.SH
+                PLAY TUX_RUN.SH
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 relative z-30">
               <LinuxSticker dragConstraints={heroRef} />
               <DockerSticker dragConstraints={heroRef} />
               <TerminalSticker dragConstraints={heroRef} />
