@@ -73,8 +73,8 @@ const NotFound = () => {
       {/* Top Bar */}
       <header className="border-b-[1.5px] border-border bg-bg px-4 md:px-6 py-2.5 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3">
-          <span className="w-9 h-9 bg-ink text-white border-[1.5px] border-border flex items-center justify-center font-display-swiss text-base">
-            IR
+          <span className="w-9 h-9 bg-paper-surface border-[1.5px] border-border overflow-hidden flex-shrink-0 shadow-[2px_2px_0_var(--border)]">
+            <img src="/pfp0.jpg" alt="Irfan IR" className="w-full h-full object-cover" />
           </span>
           <span className="font-display-swiss text-base text-foreground">IRFAN IR</span>
         </Link>

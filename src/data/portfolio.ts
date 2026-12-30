@@ -38,6 +38,7 @@ export const portfolioData = {
   siteMeta: {
     displayName: 'Irfan IR',
     monogram: 'IR',
+    profileImage: '/pfp0.jpg',
     subtitle: 'PRODUCT / GTM / ENGINEERING',
     tagline: 'Curiosity drives me.',
     location: 'BENGALURU, INDIA',

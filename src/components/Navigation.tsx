@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Github, Linkedin, Terminal, Gamepad2 } from 'lucide-react';
+import { Menu, X, Github, Linkedin, Terminal } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { portfolioData } from '@/data/portfolio';
-import { openTerminalEgg, openTuxRunnerEgg } from '@/lib/easterEggs';
+import { openTerminalEgg } from '@/lib/easterEggs';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,7 +23,7 @@ const Navigation = () => {
         className="container mx-auto px-4 md:px-6 py-2.5 md:py-3 flex items-center justify-between gap-2 sm:gap-3"
         aria-label="Main navigation"
       >
-        {/* Logo: IR monogram in black square + IRFAN IR + PRODUCT / GTM / ENGINEERING */}
+        {/* Logo: pfp0.jpg + IRFAN IR + PRODUCT / GTM / ENGINEERING */}
         <a
           href="#home"
           onClick={(e) => {
@@ -32,8 +32,12 @@ const Navigation = () => {
           }}
           className="flex items-center gap-2 sm:gap-3 group min-w-0"
         >
-          <span className="w-9 h-9 sm:w-10 sm:h-10 bg-ink text-white border-[1.5px] border-border flex items-center justify-center font-display-swiss text-base sm:text-lg tracking-tight flex-shrink-0 group-hover:bg-cobalt transition-colors">
-            {siteMeta.monogram}
+          <span className="w-9 h-9 sm:w-10 sm:h-10 bg-paper-surface border-[1.5px] border-border overflow-hidden flex-shrink-0 shadow-[2px_2px_0_var(--border)] group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
+            <img
+              src={siteMeta.profileImage}
+              alt={siteMeta.displayName}
+              className="w-full h-full object-cover"
+            />
           </span>
           <div className="leading-tight truncate">
             <span className="block font-display-swiss text-sm sm:text-lg text-foreground tracking-tight">
@@ -65,17 +69,8 @@ const Navigation = () => {
 
           <div className="h-5 w-[1.5px] bg-border/30" aria-hidden="true" />
 
-          {/* Right: Tux Game, Terminal, GitHub, LinkedIn, [LIGHT/DARK] Toggle */}
+          {/* Right: Terminal, GitHub, LinkedIn, [LIGHT/DARK] Toggle */}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openTuxRunnerEgg}
-              className="brutal-btn p-2 bg-surface text-foreground hover:bg-signal-red hover:text-white cursor-pointer"
-              aria-label="Play Tux Runner mini-game"
-              title="Play TUX_RUN.SH"
-            >
-              <Gamepad2 className="w-4 h-4" />
-            </button>
             <button
               type="button"
               onClick={openTerminalEgg}
@@ -109,15 +104,6 @@ const Navigation = () => {
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden flex-shrink-0">
-          <button
-            type="button"
-            onClick={openTuxRunnerEgg}
-            className="brutal-btn p-2 bg-surface text-foreground hover:bg-signal-red hover:text-white cursor-pointer"
-            aria-label="Play Tux Runner mini-game"
-            title="Play TUX_RUN.SH"
-          >
-            <Gamepad2 className="w-4 h-4" />
-          </button>
           <button
             type="button"
             onClick={openTerminalEgg}
