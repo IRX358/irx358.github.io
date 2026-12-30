@@ -1,274 +1,507 @@
-import { useEffect, useState } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Download, ArrowDown, Code, Database, Cpu, Binary, Brain, Shield, Monitor, Lock, Globe, Network } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { portfolioData } from '@/data/portfolio';
+import { AsteriskDecor, TuxPenguinSvg } from './SwissUI';
+import {
+  openTerminalEgg,
+  openTuxRunnerEgg,
+  triggerTuxToast,
+} from '@/lib/easterEggs';
 
-const AnimatedName = () => {
-  const name = "IRFAN IR";
-  
-  return (
-    <motion.h1 
-      className="font-nabla text-5xl md:text-7xl lg:text-8xl font-bold text-foreground mb-4 tracking-tight whitespace-nowrap"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      {name.split('').map((letter, index) => (
-        <motion.span
-          key={index}
-          className="inline-block"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ 
-            delay: index * 0.1,
-            duration: 0.4,
-            type: "spring",
-            stiffness: 120
-          }}
-        >
-          {letter === ' ' ? '\u00A0' : letter}
-        </motion.span>
-      ))}
-    </motion.h1>
-  );
-};
+/* Die-cut Stickers matching the uploaded banner — always paper-white in both modes */
+interface StickerProps {
+  dragConstraints: React.RefObject<HTMLElement>;
+  className?: string;
+  initialRotate?: number;
+}
 
-const TypewriterText = ({ text }: { text: string }) => {
-  const [displayText, setDisplayText] = useState('');
-  const [showCursor, setShowCursor] = useState(true);
-
-  useEffect(() => {
-    let index = 0;
-    const timer = setInterval(() => {
-      if (index < text.length) {
-        setDisplayText(text.slice(0, index + 1));
-        index++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 80);
-
-    const cursorTimer = setInterval(() => {
-      setShowCursor(prev => !prev);
-    }, 530);
-
-    return () => {
-      clearInterval(timer);
-      clearInterval(cursorTimer);
-    };
-  }, [text]);
-
-  return (
-    <span className="font-mono text-lg md:text-xl text-muted-foreground">
-      {displayText}
-      <span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity`}>|</span>
-    </span>
-  );
-};
-
-const FloatingDoodle = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
-  <motion.div
-    className="absolute text-muted-foreground/30"
-    initial={{ opacity: 0, scale: 0 }}
-    animate={{ 
-      opacity: 1, 
-      scale: 1,
-      y: [0, -10, 0],
-      rotate: [0, 5, -5, 0]
-    }}
-    transition={{
-      opacity: { delay, duration: 0.5 },
-      scale: { delay, duration: 0.5 },
-      y: { delay: delay + 0.5, duration: 4, repeat: Infinity, ease: "easeInOut" },
-      rotate: { delay: delay + 0.5, duration: 6, repeat: Infinity, ease: "easeInOut" }
-    }}
+const LinuxSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = -7,
+}: StickerProps) => (
+  <motion.button
+    type="button"
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.08}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 40 }}
+    whileHover={{ scale: 1.06, rotate: -2 }}
+    onTap={() => triggerTuxToast()}
+    initial={{ rotate: initialRotate }}
+    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me around or click Tux for a Linux fortune!"
+    aria-label="Linux Tux sticker — drag or click for open source quote"
   >
-    {children}
+    <div className="relative pointer-events-none">
+      <TuxPenguinSvg className="w-10 h-10 sm:w-11 sm:h-11" />
+      <AsteriskDecor className="w-3.5 h-3.5 text-ink absolute -top-1 -right-2" />
+    </div>
+    <span className="font-handwritten text-base sm:text-lg leading-none font-bold text-ink pointer-events-none">
+      linux
+    </span>
+  </motion.button>
+);
+
+const DockerSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = 6,
+}: StickerProps) => (
+  <motion.div
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.08}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 40 }}
+    whileHover={{ scale: 1.06, rotate: 3 }}
+    initial={{ rotate: initialRotate }}
+    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me anywhere inside the Hero!"
+  >
+    <svg
+      viewBox="0 0 64 44"
+      className="w-11 h-7 sm:w-12 sm:h-8 pointer-events-none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="14" y="13" width="8" height="7" fill="#2496ED" stroke="#111111" strokeWidth="1.2" />
+      <rect x="23" y="13" width="8" height="7" fill="#2496ED" stroke="#111111" strokeWidth="1.2" />
+      <rect x="32" y="13" width="8" height="7" fill="#2496ED" stroke="#111111" strokeWidth="1.2" />
+      <rect x="23" y="5" width="8" height="7" fill="#2496ED" stroke="#111111" strokeWidth="1.2" />
+      <rect x="32" y="5" width="8" height="7" fill="#2496ED" stroke="#111111" strokeWidth="1.2" />
+      <path
+        d="M8 22H46C49 22 52 19 54 15C56 17 57 20 55 24C58 24 60 25 61 27C58 28 55 28 52 28C48 36 39 40 27 40C14 40 7 33 8 22Z"
+        fill="#2496ED"
+        stroke="#111111"
+        strokeWidth="1.5"
+      />
+      <circle cx="17" cy="29" r="1.5" fill="#FFFFFF" />
+    </svg>
+    <span className="font-handwritten text-base sm:text-lg leading-none font-bold text-ink pointer-events-none">
+      docker
+    </span>
   </motion.div>
 );
 
+const GtmFunnelSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = -5,
+}: StickerProps) => (
+  <motion.div
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.08}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 40 }}
+    whileHover={{ scale: 1.06, rotate: -2 }}
+    initial={{ rotate: initialRotate }}
+    className={`sticker-card px-3 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me anywhere inside the Hero!"
+  >
+    <svg
+      viewBox="0 0 60 48"
+      className="w-11 h-8 sm:w-12 sm:h-9 pointer-events-none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <polygon points="4,4 56,4 48,16 12,16" fill="#0F3BDE" stroke="#111111" strokeWidth="1.5" />
+      <text x="30" y="13" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontFamily="monospace" fontWeight="bold">
+        GTM
+      </text>
+      <polygon points="14,19 46,19 40,30 20,30" fill="#111111" stroke="#111111" strokeWidth="1.5" />
+      <polygon points="22,33 38,33 34,44 26,44" fill="#FF2E17" stroke="#111111" strokeWidth="1.5" />
+    </svg>
+    <span className="font-handwritten text-sm sm:text-base leading-none font-bold text-ink whitespace-nowrap pointer-events-none">
+      GTM funnel
+    </span>
+  </motion.div>
+);
+
+const RoadmapSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = 5,
+}: StickerProps) => (
+  <motion.div
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.08}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 40 }}
+    whileHover={{ scale: 1.06, rotate: 2 }}
+    initial={{ rotate: initialRotate }}
+    className={`sticker-card px-2.5 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me anywhere inside the Hero!"
+  >
+    <svg
+      viewBox="0 0 56 46"
+      className="w-10 h-8 sm:w-11 sm:h-9 pointer-events-none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 38C10 30 38 32 38 24C38 17 16 19 16 12C16 7 34 7 42 7"
+        stroke="#111111"
+        strokeWidth="2"
+        strokeDasharray="3 3"
+      />
+      <circle cx="10" cy="38" r="3.5" fill="#0F3BDE" stroke="#111111" strokeWidth="1.2" />
+      <circle cx="38" cy="24" r="3.5" fill="#FF2E17" stroke="#111111" strokeWidth="1.2" />
+      <circle cx="16" cy="12" r="3.5" fill="#111111" />
+      <path d="M44 4V16M44 4L52 7.5L44 11" stroke="#111111" strokeWidth="1.8" fill="#111111" />
+    </svg>
+    <span className="font-handwritten text-sm sm:text-base leading-none font-bold text-ink whitespace-nowrap text-center pointer-events-none">
+      product roadmap
+    </span>
+  </motion.div>
+);
+
+const TerminalSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = -6,
+}: StickerProps) => (
+  <motion.button
+    type="button"
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.08}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 40 }}
+    whileHover={{ scale: 1.06, rotate: -2 }}
+    onTap={() => openTerminalEgg()}
+    initial={{ rotate: initialRotate }}
+    className={`sticker-card p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me around or click to open interactive Linux terminal"
+    aria-label="Terminal sticker — drag or click to open Linux terminal"
+  >
+    <div className="w-14 h-11 sm:w-16 sm:h-12 bg-ink border border-ink p-1.5 flex flex-col justify-between text-left pointer-events-none">
+      <div className="flex items-center gap-1">
+        <span className="w-1.5 h-1.5 bg-signal-red inline-block" />
+        <span className="w-1.5 h-1.5 bg-white/40 inline-block" />
+      </div>
+      <span className="font-mono text-xs sm:text-sm font-bold text-signal-red leading-none">
+        &gt;_
+      </span>
+      <span className="font-handwritten text-xs sm:text-sm text-paper-surface leading-none self-end">
+        terminal
+      </span>
+    </div>
+  </motion.button>
+);
+
 const Hero = () => {
-  const { hero } = portfolioData;
-  const [glitch, setGlitch] = useState(false);
+  const { hero, siteMeta } = portfolioData;
+  const heroRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const glitchInterval = setInterval(() => {
-      setGlitch(true);
-      setTimeout(() => setGlitch(false), 300);
-    }, 5000);
-
-    return () => clearInterval(glitchInterval);
-  }, []);
+  const scrollTo = (selector: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <section 
-      id="home" 
-      className="min-h-screen relative flex items-center justify-center overflow-hidden graph-paper paper-texture"
+    <section
+      id="home"
+      ref={heroRef}
+      className="relative overflow-hidden border-b-[1.5px] border-border swiss-grid-bg"
     >
-      {/* Floating Doodles - Left Side */}
-      <div className="absolute top-16 left-12 md:left-20">
-        <FloatingDoodle delay={0.5}>
-          <Code className="w-10 h-10 md:w-12 md:h-12" />
-        </FloatingDoodle>
-      </div>
-      
-      <div className="absolute bottom-28 left-6 md:left-16">
-        <FloatingDoodle delay={1.1}>
-          <Cpu className="w-12 h-12 md:w-14 md:h-14" />
-        </FloatingDoodle>
-      </div>
+      <div className="relative grid grid-cols-1 lg:grid-cols-12 lg:min-h-[calc(100vh-66px)]">
+        {/* LEFT COBALT VERTICAL PANEL (Banner Signature) */}
+        <div className="relative bg-cobalt text-white lg:col-span-3 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-border min-h-[82px] lg:min-h-full overflow-visible">
+          {/* Top-left mono metadata */}
+          <div className="px-4 py-3 sm:p-5 relative z-10 flex items-center justify-between lg:block">
+            <div className="flex items-center gap-3 lg:block">
+              <div>
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-white/90">
+                  IR — 2026
+                </p>
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-white/80">
+                  PORTFOLIO SYS.01
+                </p>
+              </div>
+              <span
+                className="inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 bg-signal-red lg:mt-2.5"
+                aria-hidden="true"
+              />
+            </div>
 
-      {/* Floating Doodles - Right Side */}
-      <div className="absolute top-52 right-10 md:right-24">
-        <FloatingDoodle delay={0.8}>
-          <Database className="w-8 h-8 md:w-10 md:h-10" />
-        </FloatingDoodle>
-      </div>
-      
-      <div className="absolute bottom-48 right-6 md:right-14">
-        <FloatingDoodle delay={1.4}>
-          <Binary className="w-6 h-6 md:w-8 md:h-8" />
-        </FloatingDoodle>
-      </div>
+            <span className="lg:hidden font-mono text-[10px] uppercase tracking-widest text-white/85 border border-white/40 px-2 py-0.5">
+              {siteMeta.coordinates}
+            </span>
+          </div>
 
-      {/* Floating Doodles - Center Areas (ML, Cybersecurity, Web) */}
-      {/* Machine Learning - Top Left Center */}
-      <div className="absolute top-24 left-[22%]">
-        <FloatingDoodle delay={1.7}>
-          <Brain className="w-7 h-7 md:w-10 md:h-10" />
-        </FloatingDoodle>
-      </div>
+          {/* Vertical rotated mono text on far-left edge (desktop) */}
+          <span
+            className="hidden lg:block absolute left-3 top-1/2 -translate-y-1/2 -rotate-90 origin-center font-mono text-[10px] tracking-[0.25em] uppercase text-white/75 whitespace-nowrap select-none pointer-events-none"
+            aria-hidden="true"
+          >
+            SWISS GRID — 12 COL
+          </span>
 
-      {/* Cybersecurity - Top Right Center */}
-      <div className="absolute top-44 right-[28%]">
-        <FloatingDoodle delay={2.0}>
-          <Shield className="w-6 h-6 md:w-9 md:h-9" />
-        </FloatingDoodle>
-      </div>
+          {/* Diagonal Signal Red stripe cutting through cobalt panel */}
+          <div
+            className="hidden lg:block absolute -left-8 bottom-32 w-[140%] h-9 bg-signal-red -rotate-[32deg] pointer-events-none"
+            aria-hidden="true"
+          />
 
-      {/* Web Development - Bottom Left Center */}
-      <div className="absolute bottom-44 left-[27%]">
-        <FloatingDoodle delay={2.3}>
-          <Monitor className="w-8 h-8 md:w-11 md:h-11" />
-        </FloatingDoodle>
-      </div>
+          {/* White quarter-circle arc at bottom-left — kept clean & empty of stickers */}
+          <svg
+            viewBox="0 0 180 180"
+            className="hidden lg:block absolute bottom-0 left-0 w-44 h-44 pointer-events-none"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 24C86 24 156 94 156 180"
+              stroke="#F4F2ED"
+              strokeWidth="2.5"
+            />
+          </svg>
 
-      {/* Network/ML - Bottom Right Center */}
-      <div className="absolute bottom-24 right-[32%]">
-        <FloatingDoodle delay={2.6}>
-          <Network className="w-7 h-7 md:w-10 md:h-10" />
-        </FloatingDoodle>
-      </div>
+          {/* Huge solid black circle overlapping the cobalt-paper seam */}
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="hidden lg:block absolute top-10 -right-14 w-40 h-40 xl:w-44 xl:h-44 rounded-full bg-ink z-10 pointer-events-none"
+            aria-hidden="true"
+          />
 
-      {/* Cybersecurity Lock - Top Center */}
-      <div className="absolute top-36 left-[48%]">
-        <FloatingDoodle delay={2.9}>
-          <Lock className="w-6 h-6 md:w-8 md:h-8" />
-        </FloatingDoodle>
-      </div>
-
-      {/* Web Globe - Bottom Center */}
-      <div className="absolute bottom-36 left-[52%]">
-        <FloatingDoodle delay={3.2}>
-          <Globe className="w-7 h-7 md:w-9 md:h-9" />
-        </FloatingDoodle>
-      </div>
-
-      <div className="container mx-auto px-4 py-20 text-center relative z-10">
-        {/* Greeting */}
-        <motion.p
-          className="text-lg md:text-xl text-accent mb-2 font-medium tracking-wide uppercase"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          Hello people , I'm
-        </motion.p>
-
-        {/* Animated Name */}
-        <div className={glitch ? 'animate-glitch' : ''}>
-          <AnimatedName />
+          {/* Desktop Left-Zone Draggable Stickers (strictly inside cobalt area, zero text overlap, never bottom-left) */}
+          <div className="hidden lg:block relative z-30 h-full pointer-events-none">
+            <div className="pointer-events-auto absolute top-28 left-8 xl:left-12">
+              <LinuxSticker dragConstraints={heroRef} />
+            </div>
+            <div className="pointer-events-auto absolute top-56 left-16 xl:left-24">
+              <DockerSticker dragConstraints={heroRef} />
+            </div>
+          </div>
         </div>
 
-        {/* Subtitle */}
-        <motion.div
-          className="mb-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-        >
-          <span className="font-mono text-base md:text-lg text-muted-foreground">
-            <TypewriterText text="Full Stack Dev | Backend Engineer | AI Integration" />
-          </span>
-        </motion.div>
+        {/* RIGHT PAPER EDITORIAL AREA */}
+        <div className="relative lg:col-span-9 px-4 sm:px-8 md:px-12 lg:pl-28 lg:pr-56 xl:pr-64 py-7 sm:py-12 lg:py-14 flex flex-col justify-between">
+          {/* Top-right geometric decor (Asterisk + Cobalt ring — clicking IR/01 * launches Tux Runner!) */}
+          <div
+            className="hidden sm:block absolute -top-10 -right-10 w-44 h-44 rounded-full border-[3px] border-cobalt pointer-events-none"
+            aria-hidden="true"
+          />
+          <button
+            type="button"
+            onClick={openTuxRunnerEgg}
+            className="hidden md:flex absolute top-7 right-10 items-center gap-2.5 text-foreground/90 hover:text-primary transition-colors z-30 cursor-pointer group"
+            title="SYS.EGG // Click to launch tux_run.sh mini-game"
+            aria-label="Launch Tux Runner Easter egg mini-game"
+          >
+            <span className="font-mono text-[10px] uppercase tracking-widest border-[1.5px] border-border px-2 py-0.5 bg-surface group-hover:bg-cobalt group-hover:text-white group-hover:border-cobalt transition-colors">
+              IR/01
+            </span>
+            <AsteriskDecor className="w-7 h-7 group-hover:rotate-45 transition-transform duration-200" />
+          </button>
 
-        {/* Description */}
-        <motion.p
-          className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5 }}
-        >
-          {hero.description}
-        </motion.p>
+          {/* Red quarter circle bottom-right */}
+          <div
+            className="hidden md:block absolute bottom-0 right-0 w-20 h-20 bg-signal-red rounded-tl-full pointer-events-none"
+            aria-hidden="true"
+          />
 
-        {/* Quote */}
-        <motion.blockquote
-          className="text-lg md:text-xl text-foreground/80 max-w-xl mx-auto mb-12 border-l-2 border-accent/50 pl-6 italic"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-        >
-          {hero.quote}
-        </motion.blockquote>
+          {/* Top Mono Metadata */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="mb-5 sm:mb-8 flex flex-wrap items-center justify-between gap-2"
+          >
+            <p className="font-mono text-[11px] sm:text-sm uppercase tracking-widest text-muted">
+              {siteMeta.systemLabel}
+            </p>
+            <span className="hidden lg:inline-block font-mono text-xs text-muted">
+              {siteMeta.coordinates}
+            </span>
+          </motion.div>
 
-        {/* Action Buttons */}
-        <motion.div
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2.3 }}
-        >
-          {hero.actions.map((action, index) => (
-            <motion.a
-              key={action.label}
-              href={action.type === 'download' ? action.link : action.link}
-              download={action.type === 'download' ? true : undefined}
-              className={`group inline-flex items-center gap-2 px-6 py-3 font-medium transition-all duration-300 border-2 font-marker ${
-                index === 0 
-                  ? 'bg-foreground text-background border-foreground hover:shadow-[4px_4px_0_0] hover:shadow-foreground' 
-                  : 'bg-background text-foreground border-foreground hover:shadow-[4px_4px_0_0] hover:shadow-foreground'
-              }`}
-              style={{ borderRadius: '4px 12px 4px 12px' }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              onClick={(e) => {
-                if (action.type === 'anchor') {
-                  e.preventDefault();
-                  const element = document.querySelector(action.link);
-                  if (element) element.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
+          {/* Centerpiece: IRFAN / IR + Red Bar + Tagline + Copy + CTAs */}
+          <div className="max-w-2xl relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              className="inline-flex flex-col max-w-full"
             >
-              {action.type === 'download' && <Download className="w-4 h-4" />}
-              {action.label}
-            </motion.a>
-          ))}
-        </motion.div>
+              <h1 className="font-display-swiss text-[3.5rem] sm:text-[5.25rem] md:text-[6.75rem] xl:text-[7.75rem] text-foreground select-none">
+                IRFAN
+              </h1>
+              <span
+                className="font-display-swiss text-[3.25rem] sm:text-[4.75rem] md:text-[6rem] xl:text-[7rem] text-primary self-end -mt-1.5 sm:-mt-3 select-none"
+                aria-label="IR"
+              >
+                IR
+              </span>
+            </motion.div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, y: [0, 10, 0] }}
-          transition={{ 
-            opacity: { delay: 3 },
-            y: { delay: 3, duration: 1.5, repeat: Infinity } 
-          }}
-        >
-          <ArrowDown className="w-6 h-6 text-muted-foreground" />
-        </motion.div>
+            {/* Signal Red Bar under name */}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.45, delay: 0.16 }}
+              style={{ transformOrigin: 'left' }}
+              className="h-3 sm:h-4 w-full max-w-xl bg-signal-red mt-2.5 sm:mt-3 mb-4 sm:mb-5"
+              aria-hidden="true"
+            />
+
+            {/* Tagline with Signal Red Square */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.22 }}
+              className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-6"
+            >
+              <span className="w-4 h-4 sm:w-5 sm:h-5 bg-signal-red flex-shrink-0" aria-hidden="true" />
+              <p className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+                {siteMeta.tagline}
+              </p>
+            </motion.div>
+
+            {/* Role Line Mono */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.35, delay: 0.28 }}
+              className="font-mono text-[11px] sm:text-sm uppercase tracking-wider text-primary font-semibold mb-3 sm:mb-4 leading-relaxed"
+            >
+              {hero.roleLine}
+            </motion.p>
+
+            {/* Subtext */}
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.32 }}
+              className="text-sm sm:text-lg text-foreground/90 max-w-xl mb-6 sm:mb-8 leading-relaxed"
+            >
+              {hero.subtext}
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.38 }}
+              className="flex flex-wrap items-center gap-3 sm:gap-4"
+            >
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('#projects');
+                }}
+                className="brutal-btn px-4 sm:px-6 py-2.5 sm:py-3 bg-cobalt text-white font-mono text-xs sm:text-sm uppercase tracking-wider font-semibold inline-flex items-center gap-2"
+              >
+                View Work
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href={hero.resumeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brutal-btn px-4 sm:px-6 py-2.5 sm:py-3 bg-surface text-foreground font-mono text-xs sm:text-sm uppercase tracking-wider font-semibold inline-flex items-center gap-2"
+              >
+                <FileText className="w-4 h-4" />
+                Resume
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('#contact');
+                }}
+                className="font-mono text-xs sm:text-sm uppercase tracking-wider font-semibold text-foreground hover:text-primary px-2 py-2 inline-flex items-center gap-1.5 underline underline-offset-4 decoration-2 decoration-signal-red"
+              >
+                Contact
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Desktop Right-Lane Draggable Stickers (dedicated clear lane — zero text overlap!) */}
+          <div className="hidden lg:block pointer-events-none">
+            <div className="pointer-events-auto absolute top-24 right-8 xl:right-14 z-30">
+              <GtmFunnelSticker dragConstraints={heroRef} />
+            </div>
+            <div className="pointer-events-auto absolute top-56 right-6 xl:right-10 z-30">
+              <RoadmapSticker dragConstraints={heroRef} />
+            </div>
+            <div className="pointer-events-auto absolute bottom-20 right-10 xl:right-16 z-30">
+              <TerminalSticker dragConstraints={heroRef} />
+            </div>
+          </div>
+
+          {/* Mobile / Tablet Compact Draggable Sticker Shelf (below CTAs, never bottom-left corner) */}
+          <div className="lg:hidden mt-7 pt-4 border-t border-border/20">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
+                DRAG STICKERS // TAP TUX OR TERMINAL
+              </p>
+              <button
+                type="button"
+                onClick={openTuxRunnerEgg}
+                className="font-mono text-[10px] uppercase tracking-widest text-primary border border-border px-2 py-0.5 bg-surface"
+              >
+                TUX_RUN.SH
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <LinuxSticker dragConstraints={heroRef} />
+              <DockerSticker dragConstraints={heroRef} />
+              <TerminalSticker dragConstraints={heroRef} />
+              <GtmFunnelSticker dragConstraints={heroRef} />
+              <RoadmapSticker dragConstraints={heroRef} />
+            </div>
+          </div>
+
+          {/* Bottom Micro-Metadata Row */}
+          <div className="hidden sm:flex items-center justify-between pt-8 font-mono text-[11px] uppercase tracking-widest text-muted">
+            <span>IRFAN IR — CURIOSITY DRIVES ME</span>
+            <span>DRAG STICKERS // ALL GRID LINES INTENTIONAL</span>
+            <button
+              type="button"
+              onClick={openTerminalEgg}
+              className="hover:text-primary transition-colors cursor-pointer"
+            >
+              [PRESS ` FOR SHELL]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Single Core-Skills Marquee Under Hero */}
+      <div className="bg-surface border-t-[1.5px] border-border py-2.5 sm:py-3 overflow-hidden">
+        <div className="marquee-track flex w-max animate-marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center">
+              {hero.marqueeCoreSkills.map((skill, idx) => (
+                <div key={`${dup}-${idx}`} className="flex items-center">
+                  <span className="font-mono text-[11px] sm:text-sm uppercase tracking-widest font-semibold text-foreground px-4 sm:px-5 whitespace-nowrap">
+                    {skill}
+                  </span>
+                  <span
+                    className="w-2 h-2 bg-signal-red inline-block flex-shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
