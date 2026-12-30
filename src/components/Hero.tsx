@@ -197,6 +197,35 @@ const TerminalSticker = ({
   </motion.button>
 );
 
+const TuxGameSticker = ({
+  dragConstraints,
+  className = '',
+  initialRotate = 4,
+}: StickerProps) => (
+  <motion.button
+    type="button"
+    drag
+    dragConstraints={dragConstraints}
+    dragElastic={0.05}
+    dragMomentum={false}
+    whileDrag={{ scale: 1.08, zIndex: 50 }}
+    onTap={() => openTuxRunnerEgg()}
+    initial={{ rotate: initialRotate }}
+    style={{ touchAction: 'none' }}
+    className={`sticker-card relative z-30 px-2.5 py-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing select-none touch-none ${className}`}
+    title="Drag me around or tap to play TUX_RUN.SH mini-game!"
+    aria-label="Tux Runner game sticker — drag or tap to play"
+  >
+    <div className="w-14 h-9 bg-cobalt border border-ink flex items-center justify-between px-1.5 pointer-events-none">
+      <TuxPenguinSvg className="w-6 h-6" />
+      <span className="w-3 h-4 bg-signal-red border border-ink inline-block" />
+    </div>
+    <span className="font-handwritten text-sm sm:text-base leading-none font-bold text-ink whitespace-nowrap pointer-events-none">
+      tux_run.sh
+    </span>
+  </motion.button>
+);
+
 const Hero = () => {
   const { hero, siteMeta } = portfolioData;
   const heroRef = useRef<HTMLElement>(null);
@@ -437,32 +466,24 @@ const Hero = () => {
             <div className="pointer-events-auto absolute top-24 right-8 xl:right-14 z-30">
               <GtmFunnelSticker dragConstraints={heroRef} />
             </div>
-            <div className="pointer-events-auto absolute top-56 right-6 xl:right-10 z-30">
+            <div className="pointer-events-auto absolute top-52 right-6 xl:right-10 z-30">
               <RoadmapSticker dragConstraints={heroRef} />
             </div>
-            <div className="pointer-events-auto absolute bottom-20 right-10 xl:right-16 z-30">
+            <div className="pointer-events-auto absolute bottom-36 right-12 xl:right-20 z-30">
               <TerminalSticker dragConstraints={heroRef} />
+            </div>
+            <div className="pointer-events-auto absolute bottom-12 right-24 xl:right-32 z-30">
+              <TuxGameSticker dragConstraints={heroRef} />
             </div>
           </div>
 
           {/* Mobile / Tablet Compact Draggable Sticker Shelf (z-30 sits ABOVE text so dragged stickers never get stuck behind text) */}
           <div className="lg:hidden relative z-30 mt-7 pt-4 border-t border-border/20">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
-                DRAG STICKERS // TAP TUX OR TERMINAL
-              </p>
-              <button
-                type="button"
-                onClick={openTuxRunnerEgg}
-                className="brutal-btn font-mono text-[10px] uppercase tracking-widest text-white bg-signal-red border-ink px-2.5 py-1 font-semibold cursor-pointer"
-              >
-                PLAY TUX_RUN.SH
-              </button>
-            </div>
             <div className="flex flex-wrap items-center gap-3 relative z-30">
               <LinuxSticker dragConstraints={heroRef} />
               <DockerSticker dragConstraints={heroRef} />
               <TerminalSticker dragConstraints={heroRef} />
+              <TuxGameSticker dragConstraints={heroRef} />
               <GtmFunnelSticker dragConstraints={heroRef} />
               <RoadmapSticker dragConstraints={heroRef} />
             </div>
@@ -471,7 +492,7 @@ const Hero = () => {
           {/* Bottom Micro-Metadata Row */}
           <div className="hidden sm:flex items-center justify-between pt-8 font-mono text-[11px] uppercase tracking-widest text-muted">
             <span>IRFAN IR — CURIOSITY DRIVES ME</span>
-            <span>DRAG STICKERS // ALL GRID LINES INTENTIONAL</span>
+            <span> // ALL GRID LINES INTENTIONAL</span>
             <button
               type="button"
               onClick={openTerminalEgg}
