@@ -1,184 +1,205 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Send, Github, Linkedin } from 'lucide-react';
+import { Send, Github, Linkedin, Mail, Copy, Check } from 'lucide-react';
 import { portfolioData } from '@/data/portfolio';
+import { SectionHeader } from './SwissUI';
 
 const Contact = () => {
+  const { contact, siteMeta } = portfolioData;
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isFlying, setIsFlying] = useState(false);
-
-  const { contact, siteMeta } = portfolioData;
+  const [copied, setCopied] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Trigger paper plane animation
     setIsFlying(true);
-    
-    // Create mailto link
+
     const subject = encodeURIComponent(`Portfolio Contact from ${formData.name}`);
-    const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`);
-    
-    // Small delay to show animation, then open email client
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    );
+
     setTimeout(() => {
       window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
       setIsFlying(false);
       setFormData({ name: '', email: '', message: '' });
-    }, 1000);
+    }, 650);
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = siteMeta.socials.email;
+    }
   };
 
   return (
-    <section id="contact" className="py-20 relative" ref={ref}>
-      <div className="container mx-auto px-4 max-w-2xl">
-        {/* Section Title */}
-        <motion.h2
-          className="font-marker text-4xl md:text-5xl text-center mb-4 text-foreground"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          Get In Touch
-        </motion.h2>
+    <section
+      id="contact"
+      ref={ref}
+      className="py-11 sm:py-16 md:py-24 border-b-[1.5px] border-border swiss-grid-bg"
+    >
+      <div className="container mx-auto px-4 md:px-6">
+        <SectionHeader
+          code={contact.code}
+          heading={contact.heading}
+          subtitle={contact.subtext}
+        />
 
-        <motion.p
-          className="font-handwriting text-xl text-center text-muted-foreground mb-12"
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.3 }}
-        >
-          Let's build something amazing together! ✉️
-        </motion.p>
-
-        {/* Contact Form */}
-        <motion.form
-          onSubmit={handleSubmit}
-          className="space-y-8 relative"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.4 }}
-        >
-          {/* Name Field */}
-          <div className="relative">
-            <label htmlFor="name" className="font-mono text-sm text-muted-foreground mb-2 block">
-              Your Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="handwriting-input w-full py-2"
-              placeholder="Elon Musk"
-              required
-            />
-            {/* Lined paper effect */}
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
-          </div>
-
-          {/* Email Field */}
-          <div className="relative">
-            <label htmlFor="email" className="font-mono text-sm text-muted-foreground mb-2 block">
-              Your Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="handwriting-input w-full py-2"
-              placeholder="elon@tesla.com"
-              required
-            />
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-border" />
-          </div>
-
-          {/* Message Field */}
-          <div className="relative">
-            <label htmlFor="message" className="font-mono text-sm text-muted-foreground mb-2 block">
-              Your Message
-            </label>
-            <textarea
-              id="message"
-              value={formData.message}
-              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-              className="handwriting-input w-full py-2 min-h-[120px] resize-none"
-              placeholder="Hey Irfan, I'd love to work with you on..."
-              required
-            />
-            {/* Lined paper lines */}
-            <div className="absolute inset-0 pointer-events-none">
-              {[...Array(5)].map((_, i) => (
-                <div
-                  key={i}
-                  className="absolute w-full h-px bg-border/50"
-                  style={{ top: `${30 + i * 24}px` }}
-                />
-              ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
+          {/* Contact Form */}
+          <motion.form
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.4 }}
+            className="lg:col-span-7 brutal-card p-5 sm:p-8 space-y-4 sm:space-y-6"
+          >
+            <div>
+              <label
+                htmlFor="contact-name"
+                className="block font-mono text-xs uppercase tracking-widest text-muted mb-2"
+              >
+                01 / Name
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder={contact.placeholders.name}
+                className="w-full px-3.5 py-2.5 bg-bg text-foreground border-[1.5px] border-border font-sans text-base placeholder:text-muted/70"
+              />
             </div>
-          </div>
 
-          {/* Submit Button - Paper Plane */}
-          <div className="flex justify-center pt-4">
-            <motion.button
-              type="submit"
-              className={`group inline-flex items-center gap-3 px-6 py-3 font-medium font-marker border-2 bg-foreground text-background border-foreground transition-all duration-300 hover:shadow-[4px_4px_0_0] hover:shadow-foreground ${isFlying ? 'pointer-events-none' : ''}`}
-              style={{ borderRadius: '4px 12px 4px 12px' }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              animate={isFlying ? {
-                x: '100vw',
-                y: '-50vh',
-                rotate: 30,
-                opacity: 0,
-              } : {}}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            >
-              <Send className="w-5 h-5" />
-              Send Message
-            </motion.button>
-          </div>
-        </motion.form>
+            <div>
+              <label
+                htmlFor="contact-email"
+                className="block font-mono text-xs uppercase tracking-widest text-muted mb-2"
+              >
+                02 / Email
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder={contact.placeholders.email}
+                className="w-full px-3.5 py-2.5 bg-bg text-foreground border-[1.5px] border-border font-sans text-base placeholder:text-muted/70"
+              />
+            </div>
 
-        {/* Social Links */}
-        <motion.div
-          className="flex justify-center gap-6 mt-16"
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.6 }}
-        >
-          <motion.a
-            href={siteMeta.socials.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 border-2 border-foreground/30 rounded-full hover:border-foreground hover:bg-secondary transition-all"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            whileTap={{ scale: 0.9 }}
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block font-mono text-xs uppercase tracking-widest text-muted mb-2"
+              >
+                03 / Message
+              </label>
+              <textarea
+                id="contact-message"
+                required
+                rows={4}
+                value={formData.message}
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                placeholder={contact.placeholders.message}
+                className="w-full px-3.5 py-2.5 bg-bg text-foreground border-[1.5px] border-border font-sans text-base placeholder:text-muted/70 resize-y"
+              />
+            </div>
+
+            <div className="pt-2 overflow-hidden">
+              <motion.button
+                type="submit"
+                disabled={isFlying}
+                animate={
+                  isFlying
+                    ? { x: 260, y: -60, opacity: 0, rotate: 12 }
+                    : { x: 0, y: 0, opacity: 1, rotate: 0 }
+                }
+                transition={{ duration: 0.55 }}
+                className="brutal-btn px-6 py-3 bg-cobalt text-white font-mono text-xs sm:text-sm uppercase tracking-wider font-semibold inline-flex items-center gap-2.5 cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+                Send Message
+              </motion.button>
+            </div>
+          </motion.form>
+
+          {/* Direct Channels & Socials */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="lg:col-span-5 space-y-5"
           >
-            <Github className="w-6 h-6" />
-          </motion.a>
-          <motion.a
-            href={siteMeta.socials.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 border-2 border-foreground/30 rounded-full hover:border-foreground hover:bg-secondary transition-all"
-            whileHover={{ scale: 1.1, rotate: -5 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <Linkedin className="w-6 h-6" />
-          </motion.a>
-          <motion.a
-            href={siteMeta.socials.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 border-2 border-foreground/30 rounded-full hover:border-foreground hover:bg-secondary transition-all"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <Send className="w-6 h-6" />
-          </motion.a>
-        </motion.div>
+            <div className="brutal-card p-6">
+              <p className="font-mono text-xs uppercase tracking-widest text-muted mb-2">
+                DIRECT DISPATCH
+              </p>
+              <p className="font-mono text-base sm:text-lg font-bold text-foreground mb-4 break-all">
+                {contact.email}
+              </p>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="brutal-btn px-4 py-2 bg-bg text-foreground font-mono text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+              >
+                {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+                {copied ? 'Copied Email' : 'Copy Email'}
+              </button>
+            </div>
+
+            <div className="brutal-card p-6 space-y-3">
+              <p className="font-mono text-xs uppercase tracking-widest text-muted mb-2">
+                NETWORK NODES
+              </p>
+
+              <a
+                href={siteMeta.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brutal-btn w-full px-4 py-3 bg-bg text-foreground hover:bg-cobalt hover:text-white font-mono text-xs uppercase tracking-wider flex items-center justify-between"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Github className="w-4 h-4" />
+                  GitHub
+                </span>
+                <span>@{siteMeta.socials.githubHandle}</span>
+              </a>
+
+              <a
+                href={siteMeta.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brutal-btn w-full px-4 py-3 bg-bg text-foreground hover:bg-cobalt hover:text-white font-mono text-xs uppercase tracking-wider flex items-center justify-between"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Linkedin className="w-4 h-4" />
+                  LinkedIn
+                </span>
+                <span>irfan358</span>
+              </a>
+
+              <a
+                href={siteMeta.socials.email}
+                className="brutal-btn w-full px-4 py-3 bg-bg text-foreground hover:bg-cobalt hover:text-white font-mono text-xs uppercase tracking-wider flex items-center justify-between"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Mail className="w-4 h-4" />
+                  Email
+                </span>
+                <span>{contact.email}</span>
+              </a>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

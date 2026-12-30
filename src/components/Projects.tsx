@@ -1,151 +1,129 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Github, Bus, Cog, User, Briefcase, Plane, Globe, MapPinCheckInside, DollarSign} from 'lucide-react';
-import { portfolioData } from '@/data/portfolio';
+import { ArrowUpRight, Github } from 'lucide-react';
+import { portfolioData, ProjectItem } from '@/data/portfolio';
+import { SectionHeader, TuxPenguinSvg } from './SwissUI';
 
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  bus: Bus,
-  cog: Cog,
-  user: User,
-  briefcase: Briefcase,
-  plane: Plane,
-  globe: Globe,
-  pin: MapPinCheckInside,
-  dollar:DollarSign
-};
+const TUX_QUIPS = ['git clone!', 'FOSS!', 'sudo run', 'curl -sL', 'ssh -i'];
 
-const ProjectCard = ({ project, index }: { project: typeof portfolioData.projects[0]; index: number }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-  const Icon = iconMap[project.icon] || Globe;
-  const [showEmoji, setShowEmoji] = useState(false);
-
-  const isGithub = project.link.includes('github.com');
+const ProjectCard = ({ project, index }: { project: ProjectItem; index: number }) => {
+  const [hovered, setHovered] = useState(false);
+  const quip = TUX_QUIPS[index % TUX_QUIPS.length];
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50, rotate: index % 2 === 0 ? -2 : 2 }}
-      animate={isInView ? { opacity: 1, y: 0, rotate: index % 2 === 0 ? -1 : 1 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ 
-        scale: 1.02, 
-        rotate: 0,
-        transition: { duration: 0.2 }
-      }}
-      onMouseEnter={() => setShowEmoji(true)}
-      onMouseLeave={() => setShowEmoji(false)}
-      className="relative group"
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.35, delay: index * 0.06 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="group relative brutal-card p-4 sm:p-6 flex flex-col justify-between transition-transform duration-150 hover:-translate-x-1 hover:-translate-y-1 overflow-hidden"
     >
-      {/* Card */}
-      <div className="paperclip bg-card border-2 border-border rounded-lg p-5 hover:border-accent/50 transition-all duration-300 relative z-10 overflow-hidden"
-      >
-        {/* Penguin Emoji Popup - only for GitHub projects, peeps out from card border inside the card at bottom-right */}
-        <AnimatePresence>
-          {showEmoji && isGithub && (
-            <motion.div
-              className="absolute bottom-0 right-4 z-20 pointer-events-none"
-              initial={{ y: 50, rotate: 30, opacity: 0 }}
-              animate={{ y: 0, rotate: -12, opacity: 1 }}
-              exit={{ y: 50, rotate: 30, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 15 }}
-            >
-              <span className="text-4xl block origin-bottom-right">🐧</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {/* Header */}
-        <div className="flex items-start gap-3 mb-3">
+      {/* Signature Linux Tux Penguin Peeping Easter Egg on Hover */}
+      <AnimatePresence>
+        {hovered && (
           <motion.div
-            className="p-2 bg-accent/10 rounded-lg border border-accent/20"
-            whileHover={{ rotate: [0, -5, 5, 0] }}
-            transition={{ duration: 0.5 }}
+            initial={{ y: 48, opacity: 0, rotate: 14 }}
+            animate={{ y: 6, opacity: 1, rotate: -6 }}
+            exit={{ y: 48, opacity: 0, rotate: 14 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            className="absolute bottom-0 right-3 z-20 pointer-events-none flex items-end gap-1"
+            aria-hidden="true"
           >
-            <Icon className="w-5 h-5 text-accent" />
-          </motion.div>
-          <div className="flex-1">
-            <h3 className="font-marker text-lg text-foreground mb-1">{project.title}</h3>
-            <span className="inline-block px-2 py-0.5 text-xs font-mono bg-muted rounded-full text-muted-foreground">
-              {project.status}
+            <span className="font-mono text-[10px] uppercase bg-paper-surface text-ink border border-ink px-1.5 py-0.5 mb-7 shadow-[2px_2px_0_#111111]">
+              {quip}
             </span>
-          </div>
+            <TuxPenguinSvg className="w-11 h-11" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div>
+        {/* Card Header: Index Number + Status Chip */}
+        <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b-[1.5px] border-border/20">
+          <span className="font-mono text-sm font-bold text-primary tracking-wider">
+            {project.id}
+          </span>
+          <span
+            className={`font-mono text-[11px] uppercase tracking-wider px-2 py-0.5 border border-border ${
+              project.status === 'Ongoing'
+                ? 'bg-signal-red text-white border-ink'
+                : 'bg-bg text-foreground'
+            }`}
+          >
+            {project.status}
+          </span>
         </div>
 
+        {/* Title */}
+        <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-3 tracking-tight">
+          {project.title}
+        </h3>
+
         {/* Description */}
-        <p className="font-handwriting text-base text-muted-foreground mb-4">
+        <p className="text-sm sm:text-[15px] text-foreground/85 leading-relaxed mb-5">
           {project.description}
         </p>
+      </div>
 
-        {/* Tech Stack with masking tape */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {project.tech.map((tech) => (
+      <div>
+        {/* Tech Chips */}
+        <div className="flex flex-wrap gap-1.5 mb-5">
+          {project.tech.map((t) => (
             <span
-              key={tech}
-              className="px-2 py-1 text-xs font-mono border border-foreground/20 rounded hover:border-accent/40 transition-colors"
+              key={t}
+              className="font-mono text-[11px] uppercase tracking-wide px-2 py-0.5 bg-bg border border-border/50 text-foreground"
             >
-              {tech}
+              {t}
             </span>
           ))}
         </div>
 
-        {/* Link */}
-        <motion.a
+        {/* GitHub Link */}
+        <a
           href={project.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 font-mono text-sm text-accent hover:text-accent/80 transition-colors sketch-underline"
-          whileHover={{ x: 5 }}
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold text-primary hover:text-signal-red transition-colors"
         >
-          {isGithub ? (
-            <>
-              <Github className="w-4 h-4" />
-              View on GitHub →
-            </>
-          ) : (
-            <>
-              <ExternalLink className="w-4 h-4" />
-              Visit Project →
-            </>
-          )}
-        </motion.a>
+          <Github className="w-4 h-4" />
+          <span>View on GitHub</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </a>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 
 const Projects = () => {
   const { projects } = portfolioData;
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
-    <section id="projects" className="py-20 relative" ref={ref}>
-      <div className="container mx-auto px-4">
-        {/* Section Title */}
-        <motion.h2
-          className="font-marker text-4xl md:text-5xl text-center mb-4 text-foreground"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          Projects
-        </motion.h2>
+    <section
+      id="projects"
+      ref={ref}
+      className="py-11 sm:py-16 md:py-24 border-b-[1.5px] border-border swiss-grid-bg"
+    >
+      <div className="container mx-auto px-4 md:px-6">
+        <SectionHeader
+          code={projects.code}
+          heading="Projects"
+          subtitle={projects.heading}
+        />
 
-        <motion.p
-          className="font-handwriting text-xl text-center text-muted-foreground mb-12 max-w-2xl mx-auto"
+        <motion.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.3 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
         >
-          Some things I've built with curiosity !
-        </motion.p>
-
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
+          {projects.items.map((project, index) => (
+            <ProjectCard key={project.id} project={project} index={index} />
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
