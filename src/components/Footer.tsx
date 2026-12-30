@@ -1,7 +1,11 @@
-import { ArrowUp, Terminal } from 'lucide-react';
+import { ArrowUp, Gamepad2, Terminal } from 'lucide-react';
 import { portfolioData } from '@/data/portfolio';
 import { BarcodeDecor } from './SwissUI';
-import { openTerminalEgg, toggleGridInspector } from '@/lib/easterEggs';
+import {
+  openTerminalEgg,
+  openTuxRunnerEgg,
+  toggleGridInspector,
+} from '@/lib/easterEggs';
 
 const Footer = () => {
   const { footer } = portfolioData;
@@ -26,6 +30,14 @@ const Footer = () => {
             >
               <Terminal className="w-3.5 h-3.5" />
               <span>[&gt;_ SHELL]</span>
+            </button>
+            <button
+              type="button"
+              onClick={openTuxRunnerEgg}
+              className="inline-flex items-center gap-1 text-signal-red hover:underline cursor-pointer"
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              <span>[TUX_RUN.SH]</span>
             </button>
           </div>
         </div>

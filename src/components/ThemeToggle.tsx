@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun } from 'lucide-react';
 import { applyTheme } from '@/lib/easterEggs';
 
 const ThemeToggle = () => {
@@ -37,11 +36,10 @@ const ThemeToggle = () => {
     <button
       type="button"
       onClick={toggleTheme}
-      className="brutal-btn p-2 bg-surface text-foreground hover:bg-cobalt hover:text-white cursor-pointer"
+      className="brutal-btn px-2.5 sm:px-3 py-1.5 bg-surface text-foreground hover:bg-cobalt hover:text-white font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider cursor-pointer whitespace-nowrap"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      [{isDark ? 'LIGHT' : 'DARK'}]
     </button>
   );
 };
